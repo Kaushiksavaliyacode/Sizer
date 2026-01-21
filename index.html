@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="description" content="Professional Extruder Data Lookup Tool">
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIkV4dHJ1ZGVyIERhdGEgTG9va3VwIiwKICAic2hvcnRfbmFtZSI6ICJFeHRydWRlciIsCiAgInN0YXJ0X3VybCI6ICIvIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAiYmFja2dyb3VuZF9jb2xvciI6ICIjMGYxNzJhIiwKICAidGhlbWVfY29sb3IiOiAiIzYzNjZmMSIsCiAgImljb25zIjogWwogICAgewogICAgICAic3JjIjogImRhdGE6aW1hZ2Uvc3ZnK3htbCwlM0NzdmcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB3aWR0aD0nMTkyJyBoZWlnaHQ9JzE5Micgdmlld0JveD0nMCAwIDE5MiAxOTInJTNFJTNDcmVjdCB3aWR0aD0nMTkyJyBoZWlnaHQ9JzE5MicgZmlsbD0nJTIzNjM2NmYxJy8lM0UlM0N0ZXh0IHg9Jzk2JyB5PScxMjAnIGZvbnQtc2l6ZT0nODAnIGZvbnQtZmFtaWx5PSdBcmlhbCcgZmlsbD0nd2hpdGUnIHRleHQtYW5jaG9yPSdtaWRkbGUnJTNFRSUzQy90ZXh0JTNFJTNDL3N2ZyUzRSIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2Uvc3ZnK3htbCIKICAgIH0sCiAgICB7CiAgICAgICJzcmMiOiAiZGF0YTppbWFnZS9zdmcreG1sLCUzQ3N2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc1MTInIGhlaWdodD0nNTEyJyB2aWV3Qm94PScwIDAgNTEyIDUxMiclM0UlM0NyZWN0IHdpZHRoPSc1MTInIGhlaWdodD0nNTEyJyBmaWxsPSclMjM2MzY2ZjEnLyUzRSUzQ3RleHQgeD0nMjU2JyB5PSczMjAnIGZvbnQtc2l6ZT0nMjQwJyBmb250LWZhbWlseT0nQXJpYWwnIGZpbGw9J3doaXRlJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyUzRUUlM0MvdGV4dCUzRSUzQy9zdmclM0UiLAogICAgICAic2l6ZXMiOiAiNTEyeDUxMiIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiCiAgICB9CiAgXQp9">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%236366f1'/%3E%3Ctext x='96' y='120' font-size='80' font-family='Arial' fill='white' text-anchor='middle'%3EE%3C/text%3E%3C/svg%3E">
+    <title>Extruder Data Lookup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #e2e8f0;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(99, 102, 241, 0.2);
+            animation: fadeIn 0.6s ease-out;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideIn 0.8s ease-out;
+        }
+
+        .header h1 {
+            font-size: clamp(28px, 5vw, 36px);
+            font-weight: 800;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .input-group {
+            margin-bottom: 32px;
+            animation: slideIn 1s ease-out;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 700;
+            font-size: 18px;
+            color: #e2e8f0;
+            letter-spacing: 0.3px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 18px 24px;
+            font-size: 20px;
+            font-weight: 600;
+            border: 2px solid rgba(99, 102, 241, 0.3);
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 16px;
+            color: #f1f5f9;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #6366f1;
+            background: rgba(15, 23, 42, 0.8);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1), 0 8px 24px rgba(99, 102, 241, 0.2);
+            transform: translateY(-2px);
+        }
+
+        input::placeholder {
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .results {
+            background: linear-gradient(135deg, rgba(51, 65, 85, 0.6) 0%, rgba(30, 41, 59, 0.6) 100%);
+            border-radius: 20px;
+            padding: 32px;
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: fadeIn 1.2s ease-out;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 14px;
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .result-item:nth-child(1) {
+            border-left-color: #6366f1;
+            animation-delay: 0.1s;
+        }
+
+        .result-item:nth-child(2) {
+            border-left-color: #8b5cf6;
+            animation-delay: 0.2s;
+        }
+
+        .result-item:nth-child(3) {
+            border-left-color: #ec4899;
+            animation-delay: 0.3s;
+        }
+
+        .result-item:hover {
+            transform: translateX(8px);
+            background: rgba(15, 23, 42, 0.7);
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.15);
+        }
+
+        .result-label {
+            font-size: 20px;
+            font-weight: 700;
+            color: #cbd5e1;
+            letter-spacing: 0.5px;
+        }
+
+        .result-value {
+            font-size: 28px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #64748b;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .empty-state p {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .empty-state small {
+            font-size: 14px;
+            color: #475569;
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 20px;
+            border-radius: 14px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 16px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(99, 102, 241, 0.2);
+            animation: fadeIn 1.4s ease-out;
+        }
+
+        .footer p {
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .footer strong {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 24px;
+                border-radius: 20px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .results {
+                padding: 20px;
+            }
+
+            .result-item {
+                padding: 16px;
+            }
+
+            .result-label {
+                font-size: 16px;
+            }
+
+            .result-value {
+                font-size: 24px;
+            }
+
+            input {
+                padding: 16px 20px;
+                font-size: 18px;
+            }
+        }
+
+        .install-prompt {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+            display: none;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .install-prompt button {
+            background: white;
+            color: #6366f1;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .install-prompt button:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Extruder Data Lookup</h1>
+            <p>Professional Data Reference Tool</p>
+        </div>
+
+        <div class="input-group">
+            <label for="extruder">Extruder Size</label>
+            <div class="input-wrapper">
+                <input 
+                    type="number" 
+                    id="extruder" 
+                    placeholder="Enter extruder size (e.g., 495)"
+                    autocomplete="off"
+                >
+            </div>
+        </div>
+
+        <div class="results" id="results">
+            <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 6v6l4 2"/>
+                </svg>
+                <p>Ready to lookup data</p>
+                <small>Enter an extruder size to get started</small>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Made by <strong>Kaushik Savaliya</strong></p>
+        </div>
+    </div>
+
+    <div class="install-prompt" id="installPrompt">
+        <span style="color: white; font-weight: 600;">📱 Install this app</span>
+        <button id="installButton">Install</button>
+        <button id="dismissButton" style="background: transparent; color: white; text-decoration: underline;">Dismiss</button>
+    </div>
+
+    <script>
+        const extruderData = {
+            385: { R1: null, R2: null, T65: 384 },
+            390: { R1: null, R2: null, T65: 280 },
+            410: { R1: null, R2: null, T65: 278 },
+            417: { R1: null, R2: null, T65: null },
+            420: { R1: null, R2: null, T65: 275 },
+            435: { R1: null, R2: null, T65: 270 },
+            445: { R1: null, R2: null, T65: 267 },
+            450: { R1: null, R2: null, T65: 264 },
+            465: { R1: null, R2: null, T65: 261 },
+            470: { R1: null, R2: null, T65: 259 },
+            475: { R1: null, R2: null, T65: 257 },
+            485: { R1: null, R2: null, T65: 254 },
+            495: { R1: 447, R2: 287, T65: 251 },
+            505: { R1: 444, R2: 284, T65: 249 },
+            510: { R1: 442, R2: 282, T65: 246 },
+            525: { R1: 438, R2: 278, T65: 242 },
+            530: { R1: 436, R2: 276, T65: 240 },
+            540: { R1: 433, R2: 273, T65: 237 },
+            550: { R1: 430, R2: 270, T65: 234 },
+            555: { R1: 428, R2: 268, T65: 232 },
+            565: { R1: 425, R2: 265, T65: 229 },
+            575: { R1: 422, R2: 262, T65: 226 },
+            585: { R1: 419, R2: 259, T65: 222 },
+            600: { R1: 414, R2: 254, T65: 218 },
+            620: { R1: 407, R2: 247, T65: 211 },
+            630: { R1: 405, R2: 245, T65: 207 },
+            640: { R1: 401, R2: 241, T65: 205 },
+            650: { R1: 398, R2: 238, T65: 204 },
+            660: { R1: 395, R2: 235, T65: 202 },
+            670: { R1: 392, R2: 232, T65: 197 },
+            680: { R1: 388, R2: 228, T65: 192 },
+            700: { R1: 382, R2: 222, T65: 186 },
+            710: { R1: 379, R2: 219, T65: 184 },
+            725: { R1: 375, R2: 215, T65: 178 },
+            730: { R1: 373, R2: 212, T65: 176 },
+            740: { R1: 344, R2: 209, T65: 173 },
+            750: { R1: 341, R2: 206, T65: 170 },
+            760: { R1: 338, R2: 203, T65: 167 },
+            770: { R1: 335, R2: 200, T65: 164 },
+            780: { R1: 357, R2: 197, T65: 160 },
+            800: { R1: 350, R2: 190, T65: 154 },
+            820: { R1: 344, R2: 184, T65: 148 },
+            830: { R1: 341, R2: 181, T65: 145 },
+            840: { R1: 338, R2: 178, T65: null },
+            850: { R1: 335, R2: 175, T65: null },
+            860: { R1: 332, R2: 172, T65: null },
+            870: { R1: 328, R2: 168, T65: null },
+            880: { R1: 325, R2: 165, T65: null },
+            900: { R1: 319, R2: 159, T65: null },
+            910: { R1: 316, R2: 156, T65: null },
+            920: { R1: 312, R2: 152, T65: null },
+            930: { R1: 309, R2: 149, T65: null },
+            940: { R1: 306, R2: 146, T65: null },
+            950: { R1: 303, R2: 143, T65: null },
+            960: { R1: 300, R2: 140, T65: null },
+            970: { R1: 297, R2: 137, T65: null },
+            980: { R1: 293, R2: 133, T65: null },
+            990: { R1: 290, R2: 130, T65: null },
+            1000: { R1: 287, R2: 127, T65: null },
+            1010: { R1: 284, R2: 124, T65: null },
+            1020: { R1: 281, R2: 121, T65: null },
+            1030: { R1: 277, R2: 117, T65: null },
+            1040: { R1: 274, R2: 114, T65: null },
+            1050: { R1: 271, R2: 111, T65: null }
+        };
+
+        const input = document.getElementById('extruder');
+        const resultsDiv = document.getElementById('results');
+
+        input.addEventListener('input', function() {
+            const value = parseInt(this.value);
+            
+            if (!value || isNaN(value)) {
+                resultsDiv.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                        <p>Ready to lookup data</p>
+                        <small>Enter an extruder size to get started</small>
+                    </div>
+                `;
+                return;
+            }
+
+            const data = extruderData[value];
+            
+            if (data) {
+                resultsDiv.innerHTML = `
+                    <div class="result-item">
+                        <span class="result-label">R1</span>
+                        <span class="result-value">${data.R1 !== null ? data.R1 : '—'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">R2</span>
+                        <span class="result-value">${data.R2 !== null ? data.R2 : '—'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">T65</span>
+                        <span class="result-value">${data.T65 !== null ? data.T65 : '—'}</span>
+                    </div>
+                `;
+            } else {
+                resultsDiv.innerHTML = `
+                    <div class="error">
+                        ⚠️ No data found for extruder size ${value}
+                    </div>
+                `;
+            }
+        });
+
+        // PWA Install functionality
+        let deferredPrompt;
+        const installPrompt = document.getElementById('installPrompt');
+        const installButton = document.getElementById('installButton');
+        const dismissButton = document.getElementById('dismissButton');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installPrompt.style.display = 'flex';
+        });
+
+        installButton.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                installPrompt.style.display = 'none';
+            }
+        });
+
+        dismissButton.addEventListener('click', () => {
+            installPrompt.style.display = 'none';
+        });
+
+        // Register service worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:application/javascript;base64,c2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZnVuY3Rpb24oZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbigndjEnKS50aGVuKGZ1bmN0aW9uKGNhY2hlKSB7CiAgICAgIHJldHVybiBjYWNoZS5hZGRBbGwoWycvJ10pOwogICAgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBmdW5jdGlvbihldmVudCkgewogIGV2ZW50LnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKGV2ZW50LnJlcXVlc3QpLnRoZW4oZnVuY3Rpb24ocmVzcG9uc2UpIHsKICAgICAgcmV0dXJuIHJlc3BvbnNlIHx8IGZldGNoKGV2ZW50LnJlcXVlc3QpOwogICAgfSkKICApOwp9KTs=');
+        }
+    </script>
+</body>
+</html>
